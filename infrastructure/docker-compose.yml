@@ -1,0 +1,371 @@
+# version: '3.8'
+
+# services:
+#   traefik:
+#     image: traefik:v2.10
+#     command:
+#       - "--configFile=/etc/traefik/traefik.yml"
+#     ports:
+#       - "80:80"
+#       - "8080:8080"
+#     volumes:
+#       - /var/run/docker.sock:/var/run/docker.sock:ro
+#       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+#       - ./traefik/dynamic:/etc/traefik/dynamic:ro
+#     depends_on:
+#       - auth-service
+#       - account-service
+#       - catalog-service
+#       - cart-service
+#       - order-service
+#       - payment-service
+#       - promotion-service
+#       - review-service
+#       - notification-service
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   postgres:
+#     image: postgres:15-alpine
+#     environment:
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: postgres
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - teleshop-pg-data:/var/lib/postgresql/data
+#       - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U postgres"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   rabbitmq:
+#     image: rabbitmq:3.12-management-alpine
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     environment:
+#       RABBITMQ_DEFAULT_USER: guest
+#       RABBITMQ_DEFAULT_PASS: guest
+#     volumes:
+#       - rabbitmq_data:/var/lib/rabbitmq
+#     healthcheck:
+#       test: ["CMD", "rabbitmq-diagnostics", "ping"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   redis:
+#     image: redis:7-alpine
+#     ports:
+#       - "6379:6379"
+#     volumes:
+#       - redis_volume:/data
+#     command: redis-server --appendonly yes
+#     healthcheck:
+#       test: ["CMD", "redis-cli", "ping"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 10
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   mailhog:
+#     image: mailhog/mailhog:v1.0.1
+#     ports:
+#       - "1025:1025"
+#       - "8025:8025"
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   auth-service:
+#     build:
+#       context: ..
+#       dockerfile: auth-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3001
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/auth_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#       MAX_FAILED_ATTEMPTS: "5"
+#       LOCK_TIME_MINUTES: "15"
+#       REFRESH_TOKEN_DAYS: "7"
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   account-service:
+#     build:
+#       context: ..
+#       dockerfile: account-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3002
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/account_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   catalog-service:
+#     build:
+#       context: ..
+#       dockerfile: catalog-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3003
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/catalog_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   cart-service:
+#     build:
+#       context: ..
+#       dockerfile: cart-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3004
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       REDIS_URL: redis://redis:6379
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       rabbitmq:
+#         condition: service_healthy
+#       redis:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   order-service:
+#     build:
+#       context: ..
+#       dockerfile: order-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3005
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/order_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   payment-service:
+#     build:
+#       context: ..
+#       dockerfile: payment-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3006
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/payment_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   promotion-service:
+#     build:
+#       context: ..
+#       dockerfile: promotion-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3008
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/promotion_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   review-service:
+#     build:
+#       context: ..
+#       dockerfile: review-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3007
+#       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/review_db?schema=public
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       JWT_SECRET: super-secret-teleshop-key
+#     depends_on:
+#       postgres:
+#         condition: service_healthy
+#       rabbitmq:
+#         condition: service_healthy
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+#   notification-service:
+#     build:
+#       context: ..
+#       dockerfile: notification-service/Dockerfile
+#     environment:
+#       NODE_ENV: development
+#       PORT: 3009
+#       RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+#       SMTP_HOST: mailhog
+#       SMTP_PORT: "1025"
+#       EMAIL_FROM: '"Teleshop" <noreply@teleshop.com>'
+#       FRONTEND_URL: http://localhost:3000
+#     depends_on:
+#       rabbitmq:
+#         condition: service_healthy
+#       mailhog:
+#         condition: service_started
+#     restart: unless-stopped
+#     networks:
+#       - teleshop-network
+
+# networks:
+#   teleshop-network:
+#     name: teleshop-network
+#     driver: bridge
+
+# volumes:
+#   teleshop-pg-data:
+#   redis_volume:
+#   rabbitmq_data:
+
+version: '3.8'
+
+services:
+  # ==================== API GATEWAY ====================
+  traefik:
+    image: traefik:v2.10 
+    container_name: teleshop-gateway
+    command:
+      - "--configFile=/etc/traefik/traefik.yml"
+    ports:
+      - "80:80"        # HTTP
+      - "8080:8080"    # Traefik Dashboard
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic:/etc/traefik/dynamic:ro
+    networks:
+      - teleshop-network
+    
+  # ==================== MESSAGE BROKER ====================
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: teleshop-rabbitmq
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # Management UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - teleshop-network
+
+  # ==================== DATABASES ====================
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - teleshop-pg-data:/var/lib/postgresql/data
+      - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - teleshop-network
+
+  # ==================== CACHE ====================
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_volume:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - teleshop-network
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: teleshop-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+    networks:
+      - teleshop-network
+
+networks:
+  teleshop-network:
+    driver: bridge
+
+volumes:
+  teleshop-pg-data:
+  redis_volume:
+  rabbitmq_data:

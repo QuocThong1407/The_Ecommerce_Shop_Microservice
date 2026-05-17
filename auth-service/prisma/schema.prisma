@@ -1,0 +1,120 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  SELLER
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  BANNED
+  SUSPENDED
+}
+
+enum EventStatus {
+  PENDING
+  PUBLISHED
+  FAILED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(CUSTOMER)
+  status    UserStatus @default(PENDING)
+
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  
+  bannedAt   DateTime?
+  banReason  String?
+  bannedBy   String?   // Admin ID who banned this user
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  logs                AuditLog[]
+  refreshTokens       RefreshToken[]
+  passwordResetToken  PasswordResetToken?
+  emailVerificationToken EmailVerificationToken?
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @unique
+  expiresAt DateTime
+  
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String   @unique
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_tokens")
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  token       String   @unique
+  userId      String
+  expiresAt   DateTime
+  
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?  
+  emailAttempt String   
+  action       String   // LOGIN, LOGOUT, PASSWORD_CHANGE, ROLE_CHANGE, etc.
+  ipAddress    String?  // IP Address
+  userAgent    String?  // Browser 
+  
+  createdAt    DateTime @default(now())
+
+  user         User?    @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model OutboxEvent {
+  id            String    @id @default(uuid())
+  subject       String
+  payload       Json
+  
+  status        EventStatus @default(PENDING)
+  
+  createdAt     DateTime  @default(now())
+  processedAt   DateTime?
+  errorReason   String?
+
+  @@map("outbox_events")
+}

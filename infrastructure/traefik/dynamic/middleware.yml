@@ -1,0 +1,6 @@
+http:
+  middlewares:
+    strip-api-prefix:
+      stripPrefixRegex:
+        regex:
+          - "^/api/[a-zA-Z0-9-]+"

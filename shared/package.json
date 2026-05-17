@@ -1,0 +1,38 @@
+{
+  "name": "@teleshop/common",
+  "version": "1.0.3",
+  "description": "Shared library for Ecommerce Shop microservices",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "lint": "eslint src --ext .ts",
+    "test": "jest"
+  },
+  "keywords": [
+    "microservices",
+    "shared",
+    "teleshop"
+  ],
+  "author": "The Everything Shop",
+  "license": "MIT",
+  "dependencies": {
+    "amqplib": "^1.0.3",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "pino": "^10.3.1"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  }
+}

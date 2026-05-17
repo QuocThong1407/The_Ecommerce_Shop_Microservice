@@ -1,0 +1,96 @@
+http:
+  routers:
+    auth-router:
+      rule: "PathPrefix(`/api/auth`)"
+      entryPoints:
+        - web
+      service: auth-service
+
+    account-router:
+      rule: "PathPrefix(`/api/account`)"
+      entryPoints:
+        - web
+      service: account-service
+
+    category-router:
+      rule: "PathPrefix(`/api/category`)"
+      entryPoints:
+        - web
+      service: catalog-service
+
+    product-router:
+      rule: "PathPrefix(`/api/product`)"
+      entryPoints:
+        - web
+      service: catalog-service
+
+    cart-router:
+      rule: "PathPrefix(`/api/cart`)"
+      entryPoints:
+        - web
+      service: cart-service
+
+    order-router:
+      rule: "PathPrefix(`/api/orders`)"
+      entryPoints:
+        - web
+      service: order-service
+
+    payment-router:
+      rule: "PathPrefix(`/api/payments`)"
+      entryPoints:
+        - web
+      service: payment-service
+
+    promotion-router:
+      rule: "PathPrefix(`/api/promotions`)"
+      entryPoints:
+        - web
+      service: promotion-service
+
+    review-router:
+      rule: "PathPrefix(`/api/reviews`)"
+      entryPoints:
+        - web
+      service: review-service
+
+  services:
+    auth-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3001"
+
+    account-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3002"
+
+    catalog-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3003"
+
+    cart-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3004"
+
+    order-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3005"
+
+    payment-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3006"
+
+    review-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3007"
+
+    promotion-service:
+      loadBalancer:
+        servers:
+          - url: "http://host.docker.internal:3008"
